@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CodeSage — AI Coding Mentor</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="home-container">
+      <div class="home-hero">
+        <h1>⚡ CodeSage</h1>
+        <p>The AI mentor that actually remembers you</p>
+      </div>
+
+      <div class="home-card">
+        <h2>What's your name?</h2>
+        <input
+          type="text"
+          id="username-input"
+          placeholder="e.g. Roshi"
+          autofocus
+        />
+        <button class="btn-primary" onclick="handleStart()">
+          Start Practicing →
+        </button>
+      </div>
+
+      <div class="home-features">
+        <span>🧠 Remembers your mistakes</span>
+        <span>🎯 Personalized challenges</span>
+        <span>📈 Tracks your growth</span>
+      </div>
+    </div>
+
+    <script>
+      // If already logged in, go straight to practice
+      if (localStorage.getItem("codesage_user")) {
+        window.location.href = "practice.html";
+      }
+
+      function handleStart() {
+        const name = document.getElementById("username-input").value.trim();
+        if (!name) return;
+        const userId = name.toLowerCase().replace(/\s+/g, "_");
+        localStorage.setItem("codesage_user", userId);
+        window.location.href = "practice.html";
+      }
+
+      document
+        .getElementById("username-input")
+        .addEventListener("keydown", (e) => {
+          if (e.key === "Enter") handleStart();
+        });
+    </script>
+  </body>
+</html>

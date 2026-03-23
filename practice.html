@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Practice — CodeSage</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav class="navbar">
+      <a href="index.html" class="logo">⚡ CodeSage</a>
+      <div class="nav-links">
+        <a href="practice.html">Practice</a>
+        <a href="report.html">My Report</a>
+        <!-- XP + STREAK DISPLAY -->
+        <span class="xp-badge" id="xp-display">⚡ 0 XP</span>
+        <span class="streak-badge" id="streak-display">🔥 0</span>
+        <span class="level-badge" id="level-display">🌱 Beginner</span>
+        <span class="user-badge" id="user-display">👤</span>
+      </div>
+    </nav>
+
+    <!-- XP GAIN TOAST -->
+    <div class="xp-toast" id="xp-toast">+25 XP ⚡</div>
+
+    <div class="practice-layout">
+      <!-- LEFT: Problem + Editor -->
+      <div class="left-panel">
+        <div class="problem-header">
+          <div class="problem-meta">
+            <div class="problem-meta-left">
+              <select id="language-select">
+                <option value="python">Python</option>
+                <option value="javascript">JavaScript</option>
+                <option value="cpp">C++</option>
+              </select>
+              <span class="topic-badge" id="topic-badge">Loading...</span>
+            </div>
+            <button class="btn-secondary" onclick="fetchChallenge()">
+              🔄 New Challenge
+            </button>
+          </div>
+          <h3 class="problem-title" id="problem-title">
+            Loading your personalized challenge...
+          </h3>
+          <p class="problem-desc" id="problem-desc"></p>
+          <p class="problem-example" id="problem-example"></p>
+        </div>
+
+        <div class="editor-wrapper">
+          <textarea id="code-editor" spellcheck="false">
+# Write your solution here
+</textarea
+          >
+        </div>
+
+        <div class="submit-bar">
+          <button class="btn-primary" id="submit-btn" onclick="handleSubmit()">
+            🚀 Submit for Review
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT: Chat + Memory -->
+      <div class="right-panel">
+        <div class="chat-header">🧠 CODESAGE MENTOR</div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg msg-mentor">
+            Submit your code and I'll give you personalized feedback based on
+            your history.
+          </div>
+        </div>
+
+        <button class="memory-toggle" onclick="toggleMemory()">
+          ▶ What CodeSage remembers about you
+        </button>
+        <div class="memory-content" id="memory-content">
+          Click above to load your memory...
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="xp.js"></script>
+    <script>
+      // Redirect if not logged in
+      const userId = localStorage.getItem("codesage_user");
+      if (!userId) window.location.href = "index.html";
+      document.getElementById("user-display").textContent = "👤 " + userId;
+
+      // Load XP stats
+      loadXPStats();
+
+      // Load challenge on page load
+      fetchChallenge();
+    </script>
+  </body>
+</html>

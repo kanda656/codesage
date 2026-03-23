@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Growth Report — CodeSage</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">⚡ CodeSage</a>
+    <div class="nav-links">
+      <a href="practice.html">Practice</a>
+      <a href="report.html">My Report</a>
+      <span class="user-badge" id="user-display">👤</span>
+    </div>
+  </nav>
+
+  <div class="report-container">
+    <h2>📈 Your Growth Report</h2>
+    <p>Generated from everything CodeSage remembers about you.</p>
+
+    <button class="btn-primary" id="report-btn" onclick="fetchReport()">
+      🔍 Generate My Report
+    </button>
+
+    <p class="error-msg" id="report-error" style="display:none"></p>
+    <p class="loading-text" id="report-loading" style="display:none">
+      🤔 Analyzing your coding history...
+    </p>
+
+    <div id="report-output"></div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const userId = localStorage.getItem('codesage_user')
+    if (!userId) window.location.href = 'index.html'
+    document.getElementById('user-display').textContent = '👤 ' + userId
+
+    // Override fetchReport to handle before_after
+    async function fetchReport() {
+      const userId = localStorage.getItem('codesage_user')
+      const btn = document.getElementById('report-btn')
+      const loading = document.getElementById('report-loading')
+      const error = document.getElementById('report-error')
+      const output = document.getElementById('report-output')
+
+      btn.disabled = true
+      btn.textContent = '⏳ Generating...'
+      loading.style.display = 'block'
+      error.style.display = 'none'
+      output.innerHTML = ''
+
+      try {
+        const res = await fetch(`${API}/report`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: userId })
+        })
+        const data = await res.json()
+        loading.style.display = 'none'
+
+        if (!data.ready) {
+          output.innerHTML = `
+            <div class="report-card">
+              <p style="color:#8b949e; text-align:center; padding: 12px 0;">
+                🧠 ${data.report}
+              </p>
+            </div>`
+          btn.disabled = false
+          btn.textContent = '🔍 Generate My Report'
+          return
+        }
+
+        const r = data.report
+        const ba = data.before_after
+
+        // Before/After section (only shown if reflection data exists)
+        const beforeAfterHTML = ba ? `
+          <div class="report-card before-after-card">
+            <h3 style="color:#f6c90e; margin-bottom:16px">⚡ Your Improvement Story</h3>
+            <div class="ba-grid">
+              <div class="ba-box ba-before">
+                <div class="ba-label">BEFORE</div>
+                <p>${ba.before}</p>
+              </div>
+              <div class="ba-arrow">→</div>
+              <div class="ba-box ba-after">
+                <div class="ba-label">NOW</div>
+                <p>${ba.after}</p>
+              </div>
+            </div>
+            <div class="ba-wins">
+              <div class="ba-win-item">
+                <span class="ba-win-icon">🏆</span>
+                <span><strong>Biggest win:</strong> ${ba.biggest_win}</span>
+              </div>
+              <div class="ba-win-item">
+                <span class="ba-win-icon">🎯</span>
+                <span><strong>Still working on:</strong> ${ba.still_working_on}</span>
+              </div>
+            </div>
+          </div>
+        ` : ''
+
+        output.innerHTML = `
+          ${beforeAfterHTML}
+
+          <div class="report-card">
+            <h3 style="color:#58a6ff">📋 Summary</h3>
+            <p>${r.summary}</p>
+          </div>
+
+          <div class="grid-2">
+            <div class="report-card" style="border-color:#f8514933">
+              <h3 style="color:#f85149">⚠️ Weak Areas</h3>
+              <div class="tag-list">
+                ${r.top_weaknesses?.map(w => `<div class="tag-weak">${w}</div>`).join('') || ''}
+              </div>
+            </div>
+            <div class="report-card" style="border-color:#3fb95033">
+              <h3 style="color:#3fb950">✅ Strengths</h3>
+              <div class="tag-list">
+                ${r.top_strengths?.map(s => `<div class="tag-strong">${s}</div>`).join('') || ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="report-card" style="border-color:#1f6feb">
+            <h3 style="color:#58a6ff">🎯 What to Practice Next</h3>
+            <p>${r.recommendation}</p>
+          </div>
+
+          <div class="report-card mentor-msg">
+            <h3 style="color:#8b949e; font-size:0.8rem">💬 MESSAGE FROM CODESAGE</h3>
+            <p>"${r.mentor_message}"</p>
+          </div>
+        `
+
+      } catch (err) {
+        loading.style.display = 'none'
+        error.style.display = 'block'
+        error.textContent = 'Could not load report. Make sure backend is running.'
+      }
+
+      btn.disabled = false
+      btn.textContent = '🔍 Generate My Report'
+    }
+  </script>
+</body>
+</html>
